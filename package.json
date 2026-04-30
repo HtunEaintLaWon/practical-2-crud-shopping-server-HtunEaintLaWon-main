@@ -1,8 +1,19 @@
 {
   "name": "simple-shopping-server",
   "version": "1.0.0",
+  "description": "prac 2 CRUB simple shopping using express",
+  "keywords": [],
+  "homepage": "https://github.com/HtunEaintLaWon/practical-2-crud-shopping-server-HtunEaintLaWon-main#readme",
+  "bugs": {
+    "url": "https://github.com/HtunEaintLaWon/practical-2-crud-shopping-server-HtunEaintLaWon-main/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HtunEaintLaWon/practical-2-crud-shopping-server-HtunEaintLaWon-main.git"
+  },
+  "license": "ISC",
+  "author": "lawon.25@ichat.sp.edu.sg adminNo. 2535032",
   "type": "module",
-  "description": "",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
@@ -10,17 +21,6 @@
     "test": "vitest run",
     "swagger": "node swagger.js"
   },
-  "nodemonConfig": {
-    "ignore": [
-      "swagger-output.json"
-    ],
-    "events": {
-      "restart": "node swagger.js"
-    }
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "express": "^5.2.1",
     "swagger-autogen": "^2.23.7",
@@ -31,5 +31,13 @@
     "nodemon": "^3.1.14",
     "supertest": "^7.2.2",
     "vitest": "^3.2.4"
+  },
+  "nodemonConfig": {
+    "ignore": [
+      "swagger-output.json"
+    ],
+    "events": {
+      "restart": "node swagger.js"
+    }
   }
 }
