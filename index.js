@@ -1,7 +1,9 @@
 //lawon.25@ichat.sp.edu.sg adminNo: 2535032
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
-import { createRequire } from 'module';
+import { createRequire, findPackageJSON } from 'module';
+import { error } from 'console';
+import { privateEncrypt } from 'crypto';
 
 const require = createRequire(import.meta.url);
 const swaggerDocument = require('./swagger-output.json');
@@ -171,46 +173,134 @@ app.get('/electronics/:id', (req, res) => {
 
 // TODO Q1: POST /snacks - add a new snack (INSTRUCTOR LED)
 app.post('/snacks', (req, res) => {
+
   // Extract name, price, quantity from req.body
+  const { name, price, quantity } = req.body;
+
   // Validate all three fields are present; if not, return res.status(400).json(...)
+  if (!name || !price || !quantity) {
+    return res.status(400).json({ error: "All fields (name, price, quantity) are required." });
+  }
   // Validate price is a positive number, quantity is a non-negative integer
+  if (!Number.isFinite(price) || price < 0 || !Number.isInteger(quantity) || quantity < 0)
+     return res.status(400).json({ error: "invalid input"})
   // Generate a new ID (hint: Math.max(...snacks.map(s => s.id)) + 1)
+  const newId = snacks.length > 0 ? Math.max(...snacks.map((s) => s.id)) +1 : 1;
   // Create new object, push to snacks array
+  const newSnack = { id: newId, name, price, quantity}
+  snacks.push(newSnack)
   // Respond with res.status(201).json(newSnack)
+  res.status(201).json({ message: "A new snack added successfully"})
 });
 
 // TODO Q2: POST /electronics - add a new electronic item (STUDENT DIY)
 app.post('/electronics', (req, res) => {
-  // Same pattern as Q1 but for electronics array
+  const {name, price, quantity} = req.body;
+  if (!name || !price || !quantity) {
+    return res.status(404).json ({error:'All the fields are required to fill in.'})
+  }
+  if (!Number.isFinite(price) || price<0 ) {
+    return res.status(400).json ({ error : "Price must be a positive number"})
+  }
+  if (!Number.isInteger(quantity) || quantity < 0) {
+    return res.status(400).json ({error: " Quantity must be a positive integer"})
+  }
+  const newEId = electronics.length > 0 ? Math.max(...electronics.map((s) => s.id)) + 1 : 1;
+  const newElec = { id : newEId, name, price, quantity};
+  electronics.push(newElec);
+  res.status(201).json ({message: 'A new electronics successfully created.'})
 });
 
 // TODO Q3: DELETE /snacks/:id - delete a snack by ID (INSTRUCTOR LED)
 app.delete('/snacks/:id', (req, res) => {
   // Parse id from req.params, convert to Number
+  const sId = Number(req.params.id)
   // Find the item (hint: .find())
+  const sItem = snacks.find((Snackitem) => Snackitem.id === sId)
   // If not found, return res.status(404).json(...)
+  if (!sItem) {
+    return res.status(404).json({error:"Item not found."})
+  }
   // Remove from array (hint: .filter() and reassign, or .splice())
+  snacks = snacks.filter((Snackitem) => Snackitem.id !== sId)
   // Respond with res.status(200).json(deletedItem)
+  res.status(200).json ({message: 'Item deleted successfully'})
 });
 
 // TODO Q4: DELETE /electronics/:id - delete an electronic item by ID (STUDENT DIY)
 app.delete('/electronics/:id', (req, res) => {
-  // Same pattern as Q3 but for electronics array
+  const eId = Number(req.params.id)
+  const eItem = electronics.find((elecitem) => elecitem.id === eId)
+  if (!eItem) {
+    return res.status(404).json ({ error : 'Item not found'})
+  }
+  electronics = electronics.filter((elecitem) => elecitem.id !== eId)
+  res.status(200).json({message : 'Item deleted successfully'})
+
 });
 
 // TODO Q5: PUT /snacks/:id - update a snack by ID (INSTRUCTOR LED)
 app.put('/snacks/:id', (req, res) => {
   // Parse id from req.params, convert to Number
+  const id = Number(req.params.id)
   // Find the item (hint: .find())
-  // If not found, return res.status(404).json(...)
+  const FindSnack = snacks.find((snackIt) => snackIt.id === id)
+  // If not found, return res.status(404).json(...) 
+  if (!FindSnack) {
+    return res.status(404).json({error:'Item not found'})  
+  }
   // Extract name, price, quantity from req.body
+  const {name,price,quantity} = req.body
   // Only update fields that are !== undefined
+  if (name !== undefined) {
+    FindSnack.name = name;
+  }
   // Validate price/quantity before updating; return res.status(400).json(...) if invalid
+  if (price !== undefined) {
+    if ( !Number.isFinite(price) || price < 0) {
+      return res.status(400).json ({ error :'Price must be a positive integar'})
+    } else { FindSnack.price = price;  }}
+
+  else if (quantity !== undefined) {
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      return res.status(400).json({ error: "Quantity must be a non-negative integer." });
+    } else {FindSnack.quantity = quantity;}
+  } else {
+    return res.status(400).json({error:
+          "At least one field (name, price, quantity) must be provided for update.",
+      });
+  }
   // Respond with res.status(200).json(updatedItem)
+  res.status(200).json({ message: "Snack updated successfully" });
 });
 
 // TODO Q6: PUT /electronics/:id - update an electronic item by ID (STUDENT DIY)
 app.put('/electronics/:id', (req, res) => {
+  const id = Number(req.params.id)
+  const findElec = electronics.find((elecitem) => elecitem.id === id)
+  if (!findElec) {
+    return res.status(404).json ({error:"Item does not exsist."})
+  }
+  const {name,price,quantity} = req.body
+  if (name !== undefined) {
+    findElec.name = name
+  }
+  
+  if (price !== undefined) {
+    if (!Number.isFinite(price) || price < 0 ) {
+      return res.status(400).json ({error:"Price must be a positive number."})
+    } else {
+      findElec.price = price}
+  }   
+  else if (quantity !== undefined) {
+    if (!Number.isInteger(quantity) || price < 0) {
+      return res.status(400).json ({error:"Quantity must be a positive integer."})
+    } else {
+      findElec.quantity = quantity}
+  }
+  else { return res.status(400).json ({error:"At least one field{Name ,Price ,Quantity} must be present to update the item."})}
+
+  res.status(200).json ({message :"Item updated successfully."}) 
   // Same pattern as Q5 but for electronics array
 });
 
@@ -230,8 +320,9 @@ app.put('/electronics/:id', (req, res) => {
 // ============================================================
 
 const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+const HOST = 'localhost';
+app.listen(PORT, HOST, () => {
+  console.log(`Server is running on port http://${HOST}:${PORT}`);
 });
 
 export default app;
